@@ -19,22 +19,30 @@
       <span class="brand-mark" aria-hidden="true">×</span>
       <span class="brand-name">Math Facts</span>
     </div>
-    <button type="button" id="sound-toggle" class="icon-btn" aria-pressed="true" title="Mute sounds" aria-label="Mute sounds">
-      <span class="sound-on" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-      </span>
-      <span class="sound-off" aria-hidden="true" hidden>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-      </span>
-    </button>
+    <div class="header-actions">
+      <button type="button" id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+      <button type="button" id="sound-toggle" class="icon-btn" aria-pressed="true" title="Mute sounds" aria-label="Mute sounds">
+        <span class="sound-on" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </span>
+        <span class="sound-off" aria-hidden="true" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </span>
+      </button>
+    </div>
   </header>
 
   <main>
-    <!-- Setup screen -->
-    <section id="screen-setup" class="screen active" aria-label="Setup">
-      <div class="hero-panel">
-        <h1 class="hero-title">Math Facts</h1>
-        <p class="hero-sub">Practice addition, subtraction, multiplication, and division — one flashcard at a time.</p>
+    <!-- Settings screen -->
+    <section id="screen-setup" class="screen" aria-label="Settings" hidden>
+      <div class="hero-panel hero-panel-compact">
+        <h1 class="hero-title hero-title-sm">Settings</h1>
+        <p class="hero-sub">Adjust practice defaults, then continue.</p>
       </div>
 
       <form id="setup-form" class="setup-form" autocomplete="off">
@@ -51,17 +59,18 @@
 
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">Operand digits</span>
-            <select id="digits" name="digits">
-              <option value="1" selected>1 digit (0–9)</option>
-              <option value="2">2 digits (0–99)</option>
-              <option value="3">3 digits (0–999)</option>
+            <span class="field-label">Operand range</span>
+            <select id="max-operand" name="maxOperand">
+              <option value="9">0–9</option>
+              <option value="15" selected>0–15 (default)</option>
+              <option value="99">0–99</option>
+              <option value="999">0–999</option>
             </select>
           </label>
 
           <label class="field">
             <span class="field-label">Number of problems</span>
-            <input type="number" id="problem-count" name="problemCount" min="1" max="200" value="20" />
+            <input type="number" id="problem-count" name="problemCount" min="1" max="200" value="60" />
           </label>
         </div>
 
@@ -78,12 +87,13 @@
           </label>
         </fieldset>
 
-        <button type="submit" class="btn btn-primary btn-lg">Start Practice</button>
+        <button type="submit" class="btn btn-primary btn-lg">Save &amp; Start Practice</button>
+        <button type="button" id="btn-cancel-settings" class="btn btn-secondary btn-lg">Cancel</button>
       </form>
     </section>
 
     <!-- Play screen -->
-    <section id="screen-play" class="screen" aria-label="Practice" hidden>
+    <section id="screen-play" class="screen active" aria-label="Practice">
       <div class="stats-bar" aria-live="polite">
         <div class="stat">
           <span class="stat-value" id="stat-asked">0</span>

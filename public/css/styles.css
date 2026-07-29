@@ -106,6 +106,12 @@ main,
   letter-spacing: 0.02em;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
 .icon-btn {
   appearance: none;
   border: none;
@@ -172,6 +178,19 @@ main {
   font-size: 1.05rem;
   line-height: 1.45;
   animation: title-rise 0.75s var(--ease) 0.08s both;
+}
+
+.hero-panel-compact {
+  margin: 0.25rem 0 1.1rem;
+}
+
+.hero-title-sm {
+  font-size: clamp(2rem, 7vw, 2.6rem);
+}
+
+.setup-form .btn-secondary {
+  width: 100%;
+  margin-top: 0.75rem;
 }
 
 .setup-form {

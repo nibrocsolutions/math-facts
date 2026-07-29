@@ -8,14 +8,16 @@
     "÷": "÷",
   };
 
+  const DEFAULT_CONFIG = {
+    operators: ["+", "-", "×", "÷"],
+    maxOperand: 15,
+    problemCount: 60,
+    timerEnabled: false,
+    timerSeconds: 60,
+  };
+
   const state = {
-    config: {
-      operators: ["+", "-", "×", "÷"],
-      digits: 1,
-      problemCount: 20,
-      timerEnabled: false,
-      timerSeconds: 60,
-    },
+    config: { ...DEFAULT_CONFIG, operators: [...DEFAULT_CONFIG.operators] },
     asked: 0,
     correct: 0,
     incorrect: 0,
@@ -23,6 +25,7 @@
     timerId: null,
     secondsLeft: 0,
     awaitingNext: false,
+    previousScreen: "play",
   };
 
   const els = {
@@ -45,7 +48,12 @@
     progressFill: document.getElementById("progress-fill"),
     timerEnabled: document.getElementById("timer-enabled"),
     timerField: document.getElementById("timer-field"),
+    maxOperand: document.getElementById("max-operand"),
+    problemCount: document.getElementById("problem-count"),
+    timerSeconds: document.getElementById("timer-seconds"),
     soundToggle: document.getElementById("sound-toggle"),
+    settingsBtn: document.getElementById("settings-btn"),
+    btnCancelSettings: document.getElementById("btn-cancel-settings"),
     resultsTitle: document.getElementById("results-title"),
     resultsSub: document.getElementById("results-sub"),
     resultAsked: document.getElementById("result-asked"),
@@ -71,7 +79,7 @@
   }
 
   function maxOperand() {
-    return Math.pow(10, state.config.digits) - 1;
+    return state.config.maxOperand;
   }
 
   function generateProblem() {
@@ -95,11 +103,12 @@
         break;
       case "×":
         a = randomInt(0, max);
-        b = randomInt(0, state.config.digits === 1 ? max : Math.min(max, 12));
+        // Keep products approachable when the range is large.
+        b = randomInt(0, max <= 15 ? max : Math.min(max, 12));
         answer = a * b;
         break;
       case "÷": {
-        // Both operands stay within the configured digit range; whole-number quotients only.
+        // Both operands stay within the configured range; whole-number quotients only.
         b = randomInt(1, max);
         const maxQuotient = Math.floor(max / b);
         const quotient = randomInt(0, Math.max(0, maxQuotient));
@@ -261,6 +270,26 @@
     }, isCorrect ? 700 : 1100);
   }
 
+  function syncFormFromConfig() {
+    els.setupForm.querySelectorAll('input[name="ops"]').forEach((input) => {
+      input.checked = state.config.operators.includes(input.value);
+    });
+    els.maxOperand.value = String(state.config.maxOperand);
+    els.problemCount.value = String(state.config.problemCount);
+    els.timerEnabled.checked = state.config.timerEnabled;
+    els.timerSeconds.value = String(state.config.timerSeconds);
+    els.timerField.hidden = !state.config.timerEnabled;
+  }
+
+  function openSettings() {
+    const onResults = !els.results.hidden;
+    const onPlay = !els.play.hidden;
+    state.previousScreen = onResults ? "results" : onPlay ? "play" : "play";
+    clearTimer();
+    syncFormFromConfig();
+    showScreen("setup");
+  }
+
   function readSetup() {
     const checked = Array.from(
       els.setupForm.querySelectorAll('input[name="ops"]:checked')
@@ -271,10 +300,15 @@
       return null;
     }
 
-    const digits = Number(document.getElementById("digits").value);
-    const problemCount = Number(document.getElementById("problem-count").value);
+    const maxOp = Number(els.maxOperand.value);
+    const problemCount = Number(els.problemCount.value);
     const timerEnabled = els.timerEnabled.checked;
-    const timerSeconds = Number(document.getElementById("timer-seconds").value);
+    const timerSeconds = Number(els.timerSeconds.value);
+
+    if (![9, 15, 99, 999].includes(maxOp)) {
+      window.alert("Please choose a valid operand range.");
+      return null;
+    }
 
     if (!Number.isInteger(problemCount) || problemCount < 1 || problemCount > 200) {
       window.alert("Number of problems must be between 1 and 200.");
@@ -288,10 +322,10 @@
 
     return {
       operators: checked,
-      digits,
+      maxOperand: maxOp,
       problemCount,
       timerEnabled,
-      timerSeconds: timerEnabled ? timerSeconds : 60,
+      timerSeconds: timerEnabled ? timerSeconds : state.config.timerSeconds || 60,
     };
   }
 
@@ -324,6 +358,15 @@
     startSet();
   });
 
+  els.btnCancelSettings.addEventListener("click", () => {
+    if (state.previousScreen === "results") {
+      showScreen("results");
+      return;
+    }
+    // Resume a fresh set with the unchanged config if practice was interrupted.
+    startSet();
+  });
+
   els.answerForm.addEventListener("submit", submitAnswer);
 
   els.btnAgain.addEventListener("click", () => {
@@ -332,8 +375,11 @@
   });
 
   els.btnSetup.addEventListener("click", () => {
-    clearTimer();
-    showScreen("setup");
+    openSettings();
+  });
+
+  els.settingsBtn.addEventListener("click", () => {
+    openSettings();
   });
 
   els.btnEndEarly.addEventListener("click", () => {
@@ -349,5 +395,6 @@
   });
 
   loadSoundPreference();
-  showScreen("setup");
+  syncFormFromConfig();
+  startSet();
 })();

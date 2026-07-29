@@ -4,13 +4,14 @@ Practice math flashcards for **addition**, **subtraction**, **multiplication**, 
 
 ## Features
 
+- Starts practice immediately on load (defaults: 60 problems, operands 0–15, mixed operators)
+- Settings gear next to the sound toggle to change operators, operand range, problem count, and timer
 - On-screen answer entry for each flashcard
 - Tracks problems asked, correct, and incorrect answers
 - Green check + success sound on correct; red X + miss sound on incorrect
 - Sound can be toggled on/off (preference saved in the browser)
 - Optional timer for a practice set
-- Configurable number of problems per set
-- Default: single-digit operands; configurable to 2 or 3 digits
+- Operand range configurable (0–9, 0–15, 0–99, or 0–999)
 - Default: mixed operators; choose any combination of +, −, ×, ÷
 
 ## Quick start (Raspberry Pi / any Docker host)
