@@ -5,6 +5,7 @@ Practice math flashcards for **addition**, **subtraction**, **multiplication**, 
 ## Features
 
 - Starts practice immediately on load (defaults: 60 problems, operands 0–15, mixed operators)
+- Mobile-friendly practice landing with safe-area support and large touch targets
 - Settings gear next to the sound toggle to change operators, operand range, problem count, and timer
 - On-screen answer entry for each flashcard
 - Tracks problems asked, correct, and incorrect answers
