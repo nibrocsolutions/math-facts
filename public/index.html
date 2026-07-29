@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=3" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D9488'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36' fill='white' font-family='sans-serif' font-weight='700'%3E%C3%97%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
@@ -19,13 +19,7 @@
       <span class="brand-mark" aria-hidden="true">×</span>
       <span class="brand-name">Math Facts</span>
     </div>
-    <div class="header-actions">
-      <button type="button" id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
-        </svg>
-      </button>
+    <div class="header-actions" role="group" aria-label="App controls">
       <button type="button" id="sound-toggle" class="icon-btn" aria-pressed="true" title="Mute sounds" aria-label="Mute sounds">
         <span class="sound-on" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
@@ -34,10 +28,66 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </span>
       </button>
+      <button type="button" id="settings-btn" class="icon-btn" title="Settings" aria-label="Open settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+        </svg>
+      </button>
     </div>
   </header>
 
   <main>
+    <!-- Play screen (default landing) -->
+    <section id="screen-play" class="screen active" aria-label="Practice">
+      <div class="stats-bar" aria-live="polite">
+        <div class="stat">
+          <span class="stat-value" id="stat-asked">0</span>
+          <span class="stat-label">Asked</span>
+        </div>
+        <div class="stat correct">
+          <span class="stat-value" id="stat-correct">0</span>
+          <span class="stat-label">Correct</span>
+        </div>
+        <div class="stat incorrect">
+          <span class="stat-value" id="stat-incorrect">0</span>
+          <span class="stat-label">Incorrect</span>
+        </div>
+        <div class="stat timer-stat" id="timer-stat" hidden>
+          <span class="stat-value" id="stat-timer">0:00</span>
+          <span class="stat-label">Time left</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="flashcard" id="flashcard">
+        <p class="problem" id="problem" aria-live="polite">Loading…</p>
+        <form id="answer-form" class="answer-form" autocomplete="off">
+          <label class="sr-only" for="answer-input">Your answer</label>
+          <input
+            type="number"
+            id="answer-input"
+            name="answer"
+            inputmode="numeric"
+            enterkeyhint="done"
+            required
+            placeholder="?"
+            aria-describedby="problem"
+          />
+          <button type="submit" class="btn btn-primary">Check</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="assertive" hidden>
+          <span class="feedback-icon" id="feedback-icon"></span>
+          <span class="feedback-text" id="feedback-text"></span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-end-early" class="btn btn-ghost">End set</button>
+    </section>
+
     <!-- Settings screen -->
     <section id="screen-setup" class="screen" aria-label="Settings" hidden>
       <div class="hero-panel hero-panel-compact">
@@ -51,8 +101,8 @@
           <div class="chip-row" role="group" aria-label="Select operators">
             <label class="chip"><input type="checkbox" name="ops" value="+" checked /><span>+</span></label>
             <label class="chip"><input type="checkbox" name="ops" value="-" checked /><span>−</span></label>
-            <label class="chip"><input type="checkbox" name="ops" value="×" checked /><span>×</span></label>
-            <label class="chip"><input type="checkbox" name="ops" value="÷" checked /><span>÷</span></label>
+            <label class="chip"><input type="checkbox" name="ops" value="*" checked /><span>×</span></label>
+            <label class="chip"><input type="checkbox" name="ops" value="/" checked /><span>÷</span></label>
           </div>
           <p class="hint">Leave all checked for mixed practice (default).</p>
         </fieldset>
@@ -87,60 +137,9 @@
           </label>
         </fieldset>
 
-        <button type="submit" class="btn btn-primary btn-lg">Save &amp; Start Practice</button>
+        <button type="submit" id="btn-save-settings" class="btn btn-primary btn-lg">Save &amp; Start Practice</button>
         <button type="button" id="btn-cancel-settings" class="btn btn-secondary btn-lg">Cancel</button>
       </form>
-    </section>
-
-    <!-- Play screen -->
-    <section id="screen-play" class="screen active" aria-label="Practice">
-      <div class="stats-bar" aria-live="polite">
-        <div class="stat">
-          <span class="stat-value" id="stat-asked">0</span>
-          <span class="stat-label">Asked</span>
-        </div>
-        <div class="stat correct">
-          <span class="stat-value" id="stat-correct">0</span>
-          <span class="stat-label">Correct</span>
-        </div>
-        <div class="stat incorrect">
-          <span class="stat-value" id="stat-incorrect">0</span>
-          <span class="stat-label">Incorrect</span>
-        </div>
-        <div class="stat timer-stat" id="timer-stat" hidden>
-          <span class="stat-value" id="stat-timer">0:00</span>
-          <span class="stat-label">Time left</span>
-        </div>
-      </div>
-
-      <div class="progress-track" aria-hidden="true">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-
-      <div class="flashcard" id="flashcard">
-        <p class="problem" id="problem" aria-live="polite">1 + 1 = ?</p>
-        <form id="answer-form" class="answer-form" autocomplete="off">
-          <label class="sr-only" for="answer-input">Your answer</label>
-          <input
-            type="number"
-            id="answer-input"
-            name="answer"
-            inputmode="numeric"
-            enterkeyhint="done"
-            required
-            autofocus
-            placeholder="?"
-            aria-describedby="problem"
-          />
-          <button type="submit" class="btn btn-primary">Check</button>
-        </form>
-        <div class="feedback" id="feedback" aria-live="assertive" hidden>
-          <span class="feedback-icon" id="feedback-icon"></span>
-          <span class="feedback-text" id="feedback-text"></span>
-        </div>
-      </div>
-
-      <button type="button" id="btn-end-early" class="btn btn-ghost">End set</button>
     </section>
 
     <!-- Results screen -->
@@ -180,7 +179,7 @@
     <span>Math Facts</span>
   </footer>
 
-  <script src="/js/sounds.js"></script>
-  <script src="/js/app.js"></script>
+  <script src="/js/sounds.js?v=3"></script>
+  <script src="/js/app.js?v=3"></script>
 </body>
 </html>
