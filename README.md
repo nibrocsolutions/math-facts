@@ -50,6 +50,8 @@ docker build -t math-facts .
 docker run -d --name math-facts -p 8081:8081 --restart unless-stopped math-facts
 ```
 
+After updating, do a hard refresh in the browser (or clear cache) so the latest JS/CSS load.
+
 ## Requirements
 
 - Docker (and optionally Docker Compose)

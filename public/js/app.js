@@ -4,12 +4,12 @@
   const OP_SYMBOLS = {
     "+": "+",
     "-": "−",
-    "×": "×",
-    "÷": "÷",
+    "*": "×",
+    "/": "÷",
   };
 
   const DEFAULT_CONFIG = {
-    operators: ["+", "-", "×", "÷"],
+    operators: ["+", "-", "*", "/"],
     maxOperand: 15,
     problemCount: 60,
     timerEnabled: false,
@@ -17,7 +17,10 @@
   };
 
   const state = {
-    config: { ...DEFAULT_CONFIG, operators: [...DEFAULT_CONFIG.operators] },
+    config: {
+      ...DEFAULT_CONFIG,
+      operators: [...DEFAULT_CONFIG.operators],
+    },
     asked: 0,
     correct: 0,
     incorrect: 0,
@@ -48,11 +51,12 @@
     progressFill: document.getElementById("progress-fill"),
     timerEnabled: document.getElementById("timer-enabled"),
     timerField: document.getElementById("timer-field"),
-    maxOperand: document.getElementById("max-operand"),
-    problemCount: document.getElementById("problem-count"),
-    timerSeconds: document.getElementById("timer-seconds"),
+    maxOperandSelect: document.getElementById("max-operand"),
+    problemCountInput: document.getElementById("problem-count"),
+    timerSecondsInput: document.getElementById("timer-seconds"),
     soundToggle: document.getElementById("sound-toggle"),
     settingsBtn: document.getElementById("settings-btn"),
+    btnSaveSettings: document.getElementById("btn-save-settings"),
     btnCancelSettings: document.getElementById("btn-cancel-settings"),
     resultsTitle: document.getElementById("results-title"),
     resultsSub: document.getElementById("results-sub"),
@@ -65,10 +69,30 @@
     btnEndEarly: document.getElementById("btn-end-early"),
   };
 
+  function sounds() {
+    return window.MathFactsSounds || null;
+  }
+
+  function safeSound(fnName) {
+    const api = sounds();
+    if (!api || typeof api[fnName] !== "function") return;
+    try {
+      api[fnName]();
+    } catch (_) {
+      /* ignore audio errors */
+    }
+  }
+
   function showScreen(name) {
     const map = { setup: els.setup, play: els.play, results: els.results };
     Object.entries(map).forEach(([key, el]) => {
+      if (!el) return;
       const active = key === name;
+      if (active) {
+        el.removeAttribute("hidden");
+      } else {
+        el.setAttribute("hidden", "");
+      }
       el.hidden = !active;
       el.classList.toggle("active", active);
     });
@@ -78,14 +102,14 @@
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
-  function maxOperand() {
+  function getMaxOperand() {
     return state.config.maxOperand;
   }
 
   function generateProblem() {
     const ops = state.config.operators;
     const op = ops[randomInt(0, ops.length - 1)];
-    const max = maxOperand();
+    const max = getMaxOperand();
     let a;
     let b;
     let answer;
@@ -101,14 +125,12 @@
         b = randomInt(0, a);
         answer = a - b;
         break;
-      case "×":
+      case "*":
         a = randomInt(0, max);
-        // Keep products approachable when the range is large.
         b = randomInt(0, max <= 15 ? max : Math.min(max, 12));
         answer = a * b;
         break;
-      case "÷": {
-        // Both operands stay within the configured range; whole-number quotients only.
+      case "/": {
         b = randomInt(1, max);
         const maxQuotient = Math.floor(max / b);
         const quotient = randomInt(0, Math.max(0, maxQuotient));
@@ -122,7 +144,7 @@
         answer = 2;
     }
 
-    return { a, b, op, answer, display: `${a} ${OP_SYMBOLS[op]} ${b}` };
+    return { a, b, op, answer, display: `${a} ${OP_SYMBOLS[op] || op} ${b}` };
   }
 
   function updateStats() {
@@ -176,8 +198,13 @@
     els.problem.textContent = `${state.current.display} = ?`;
     els.answerInput.value = "";
     els.answerInput.disabled = false;
-    els.answerForm.querySelector('button[type="submit"]').disabled = false;
-    els.answerInput.focus();
+    const checkBtn = els.answerForm.querySelector('button[type="submit"]');
+    if (checkBtn) checkBtn.disabled = false;
+    try {
+      els.answerInput.focus({ preventScroll: true });
+    } catch (_) {
+      els.answerInput.focus();
+    }
   }
 
   function startSet() {
@@ -235,7 +262,8 @@
 
     els.feedback.hidden = false;
     els.answerInput.disabled = true;
-    els.answerForm.querySelector('button[type="submit"]').disabled = true;
+    const checkBtn = els.answerForm.querySelector('button[type="submit"]');
+    if (checkBtn) checkBtn.disabled = true;
     state.awaitingNext = true;
 
     if (isCorrect) {
@@ -245,7 +273,7 @@
       els.feedbackIcon.textContent = "✓";
       els.feedbackText.textContent = "Correct!";
       els.flashcard.classList.add("pulse-correct");
-      MathFactsSounds.playCorrect();
+      safeSound("playCorrect");
     } else {
       state.incorrect += 1;
       els.feedback.classList.add("incorrect");
@@ -253,7 +281,7 @@
       els.feedbackIcon.textContent = "✗";
       els.feedbackText.textContent = `Answer: ${state.current.answer}`;
       els.flashcard.classList.add("shake");
-      MathFactsSounds.playIncorrect();
+      safeSound("playIncorrect");
     }
 
     updateStats();
@@ -274,17 +302,16 @@
     els.setupForm.querySelectorAll('input[name="ops"]').forEach((input) => {
       input.checked = state.config.operators.includes(input.value);
     });
-    els.maxOperand.value = String(state.config.maxOperand);
-    els.problemCount.value = String(state.config.problemCount);
+    els.maxOperandSelect.value = String(state.config.maxOperand);
+    els.problemCountInput.value = String(state.config.problemCount);
     els.timerEnabled.checked = state.config.timerEnabled;
-    els.timerSeconds.value = String(state.config.timerSeconds);
+    els.timerSecondsInput.value = String(state.config.timerSeconds);
     els.timerField.hidden = !state.config.timerEnabled;
   }
 
   function openSettings() {
-    const onResults = !els.results.hidden;
-    const onPlay = !els.play.hidden;
-    state.previousScreen = onResults ? "results" : onPlay ? "play" : "play";
+    const onResults = els.results && !els.results.hidden;
+    state.previousScreen = onResults ? "results" : "play";
     clearTimer();
     syncFormFromConfig();
     showScreen("setup");
@@ -300,22 +327,22 @@
       return null;
     }
 
-    const maxOp = Number(els.maxOperand.value);
-    const problemCount = Number(els.problemCount.value);
+    const maxOp = Number(els.maxOperandSelect.value);
+    const problemCount = Number.parseInt(els.problemCountInput.value, 10);
     const timerEnabled = els.timerEnabled.checked;
-    const timerSeconds = Number(els.timerSeconds.value);
+    const timerSeconds = Number.parseInt(els.timerSecondsInput.value, 10);
 
     if (![9, 15, 99, 999].includes(maxOp)) {
       window.alert("Please choose a valid operand range.");
       return null;
     }
 
-    if (!Number.isInteger(problemCount) || problemCount < 1 || problemCount > 200) {
+    if (!Number.isFinite(problemCount) || problemCount < 1 || problemCount > 200) {
       window.alert("Number of problems must be between 1 and 200.");
       return null;
     }
 
-    if (timerEnabled && (!Number.isInteger(timerSeconds) || timerSeconds < 10)) {
+    if (timerEnabled && (!Number.isFinite(timerSeconds) || timerSeconds < 10)) {
       window.alert("Timer must be at least 10 seconds.");
       return null;
     }
@@ -329,72 +356,103 @@
     };
   }
 
+  function applySettingsAndStart() {
+    safeSound("unlock");
+    const config = readSetup();
+    if (!config) return false;
+    state.config = config;
+    startSet();
+    return true;
+  }
+
   function loadSoundPreference() {
+    const api = sounds();
+    if (!api) return;
     const saved = localStorage.getItem("mathFacts.soundEnabled");
     const enabled = saved === null ? true : saved === "true";
-    MathFactsSounds.setEnabled(enabled);
+    api.setEnabled(enabled);
     syncSoundToggle(enabled);
   }
 
   function syncSoundToggle(enabled) {
     els.soundToggle.setAttribute("aria-pressed", String(enabled));
-    els.soundToggle.querySelector(".sound-on").hidden = !enabled;
-    els.soundToggle.querySelector(".sound-off").hidden = enabled;
+    const on = els.soundToggle.querySelector(".sound-on");
+    const off = els.soundToggle.querySelector(".sound-off");
+    if (on) on.hidden = !enabled;
+    if (off) off.hidden = enabled;
     els.soundToggle.title = enabled ? "Mute sounds" : "Unmute sounds";
     els.soundToggle.setAttribute("aria-label", enabled ? "Mute sounds" : "Unmute sounds");
   }
 
-  // Events
-  els.timerEnabled.addEventListener("change", () => {
-    els.timerField.hidden = !els.timerEnabled.checked;
-  });
+  function bindEvents() {
+    els.timerEnabled.addEventListener("change", () => {
+      els.timerField.hidden = !els.timerEnabled.checked;
+    });
 
-  els.setupForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    MathFactsSounds.unlock();
-    const config = readSetup();
-    if (!config) return;
-    state.config = config;
-    startSet();
-  });
+    els.setupForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      applySettingsAndStart();
+    });
 
-  els.btnCancelSettings.addEventListener("click", () => {
-    if (state.previousScreen === "results") {
-      showScreen("results");
-      return;
+    if (els.btnSaveSettings) {
+      els.btnSaveSettings.addEventListener("click", (event) => {
+        event.preventDefault();
+        applySettingsAndStart();
+      });
     }
-    // Resume a fresh set with the unchanged config if practice was interrupted.
+
+    els.btnCancelSettings.addEventListener("click", () => {
+      if (state.previousScreen === "results") {
+        showScreen("results");
+        return;
+      }
+      startSet();
+    });
+
+    els.answerForm.addEventListener("submit", submitAnswer);
+
+    els.btnAgain.addEventListener("click", () => {
+      safeSound("unlock");
+      startSet();
+    });
+
+    els.btnSetup.addEventListener("click", () => {
+      openSettings();
+    });
+
+    els.settingsBtn.addEventListener("click", () => {
+      openSettings();
+    });
+
+    els.btnEndEarly.addEventListener("click", () => {
+      finishSet("complete");
+    });
+
+    els.soundToggle.addEventListener("click", () => {
+      const api = sounds();
+      safeSound("unlock");
+      if (!api) return;
+      const next = !api.isEnabled();
+      api.setEnabled(next);
+      localStorage.setItem("mathFacts.soundEnabled", String(next));
+      syncSoundToggle(next);
+    });
+  }
+
+  function init() {
+    bindEvents();
+    try {
+      loadSoundPreference();
+    } catch (_) {
+      /* sound preference is optional */
+    }
+    syncFormFromConfig();
     startSet();
-  });
+  }
 
-  els.answerForm.addEventListener("submit", submitAnswer);
-
-  els.btnAgain.addEventListener("click", () => {
-    MathFactsSounds.unlock();
-    startSet();
-  });
-
-  els.btnSetup.addEventListener("click", () => {
-    openSettings();
-  });
-
-  els.settingsBtn.addEventListener("click", () => {
-    openSettings();
-  });
-
-  els.btnEndEarly.addEventListener("click", () => {
-    finishSet("complete");
-  });
-
-  els.soundToggle.addEventListener("click", () => {
-    MathFactsSounds.unlock();
-    const next = !MathFactsSounds.isEnabled();
-    MathFactsSounds.setEnabled(next);
-    localStorage.setItem("mathFacts.soundEnabled", String(next));
-    syncSoundToggle(next);
-  });
-
-  loadSoundPreference();
-  syncFormFromConfig();
-  startSet();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

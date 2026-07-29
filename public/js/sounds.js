@@ -1,7 +1,8 @@
 /**
  * Lightweight Web Audio feedback — no external sound files required.
+ * Exposed on window so later scripts can always reach it.
  */
-const MathFactsSounds = (() => {
+window.MathFactsSounds = (() => {
   let ctx = null;
   let enabled = true;
 
